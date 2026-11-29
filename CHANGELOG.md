@@ -6,6 +6,15 @@ All notable changes to fun-ui are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-11-29
+
+### Added
+
+- `libui2webkitgtk-linux-arm64.so` on the release page: the GTK3 + WebKit2GTK
+  4.1 host for Linux arm64/aarch64, built on the Ubuntu 22.04 Arm64 runner so
+  it has the same glibc 2.35 floor as the x86_64 library. The `assets`
+  workflow now builds both Linux architectures.
+
 ## [1.0.6] - 2026-11-14
 
 ### Added

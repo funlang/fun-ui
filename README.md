@@ -5,7 +5,7 @@ language.
 
 **English** (this file) - [简体中文](README.zh.md)
 
-- Version: **1.0.6**
+- Version: **1.0.7**
 - Website: <https://funlang.org>
 - License: MIT (see [LICENSE](LICENSE))
 
@@ -447,6 +447,7 @@ toolchain:
 | Asset | Platform |
 | ----- | -------- |
 | `libui2webkitgtk-linux-x86_64.so` | Linux x86_64, GTK3 + WebKit2GTK 4.1 |
+| `libui2webkitgtk-linux-arm64.so` | Linux arm64, GTK3 + WebKit2GTK 4.1 |
 | `libui2wkwebview-macos-universal.dylib` | macOS 11+, arm64 and x86_64 |
 
 Put the file next to your script and point the host at it, either per form
@@ -454,7 +455,8 @@ with `form.hostLib` or once for the whole program with the global
 `@ui2webkitdll`:
 
 ```fun
-@ui2webkitdll = './libui2webkitgtk-linux-x86_64.so';          // Linux
+@ui2webkitdll = './libui2webkitgtk-linux-x86_64.so';          // Linux x86_64
+                                                              // arm64: ...-linux-arm64.so
 // @ui2webkitdll = './libui2wkwebview-macos-universal.dylib'; // macOS
 
 var form = Ui2Form();

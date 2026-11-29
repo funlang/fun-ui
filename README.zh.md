@@ -4,7 +4,7 @@
 
 **简体中文**（本文件） - [English](README.md)
 
-- 版本：**1.0.6**
+- 版本：**1.0.7**
 - 网站：<https://funlang.org>
 - 许可证：MIT（见 [LICENSE](LICENSE)）
 
@@ -416,13 +416,15 @@ funcmd test/lib-ui2-webview-mac-test.fun
 | 附件 | 平台 |
 | ---- | ---- |
 | `libui2webkitgtk-linux-x86_64.so` | Linux x86_64，GTK3 + WebKit2GTK 4.1 |
+| `libui2webkitgtk-linux-arm64.so` | Linux arm64，GTK3 + WebKit2GTK 4.1 |
 | `libui2wkwebview-macos-universal.dylib` | macOS 11+，arm64 与 x86_64 |
 
 把文件放在脚本旁边，用 `form.hostLib` 指定，或在程序开头设置一次全局
 `@ui2webkitdll`：
 
 ```fun
-@ui2webkitdll = './libui2webkitgtk-linux-x86_64.so';          // Linux
+@ui2webkitdll = './libui2webkitgtk-linux-x86_64.so';          // Linux x86_64
+                                                              // arm64: ...-linux-arm64.so
 // @ui2webkitdll = './libui2wkwebview-macos-universal.dylib'; // macOS
 
 var form = Ui2Form();

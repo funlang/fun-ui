@@ -56,7 +56,8 @@ git push origin vX.Y.Z
   该 tag 名即可补建。
 
 - 同一次运行还会编译原生宿主库并附加到 release（`assets.yml`：
-  `libui2webkitgtk-linux-x86_64.so`、`libui2wkwebview-macos-universal.dylib`
+  `libui2webkitgtk-linux-x86_64.so`、`libui2webkitgtk-linux-arm64.so`、
+  `libui2wkwebview-macos-universal.dylib`
   以及各自的 `.sha256`）。用 `GITHUB_TOKEN` 创建的 release 不会触发新的
   workflow，所以这一步做成 release 运行内的 job，而不是单独的 workflow。
   附件缺失时，手动运行 `assets` workflow 并填入 tag，或在 `master` 上改动

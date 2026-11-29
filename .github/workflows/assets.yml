@@ -8,6 +8,7 @@
 #
 #   libui2webkitgtk-linux-x86_64.so      GTK3 + WebKit2GTK 4.1, built on
 #                                        ubuntu-22.04 (glibc 2.35 baseline)
+#   libui2webkitgtk-linux-arm64.so       the same, built on ubuntu-22.04-arm
 #   libui2wkwebview-macos-universal.dylib  AppKit + WKWebView, arm64 + x86_64
 #
 # Windows is not here: libwv2.dll is a Delphi 2006 project
@@ -74,12 +75,23 @@ jobs:
           echo "::notice::publishing host libraries for $tag"
 
   linux-webkitgtk:
-    name: linux-x86_64
+    name: linux-${{ matrix.arch }}
     needs: resolve
-    runs-on: ubuntu-22.04
+    # 22.04 keeps the same glibc 2.35 floor on both architectures; the arm64
+    # image is the public-repository Arm64 runner.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            arch: x86_64
+          - os: ubuntu-22.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
       TAG: ${{ needs.resolve.outputs.tag }}
+      ARCH: ${{ matrix.arch }}
     steps:
       - name: Check out the release tag
         uses: actions/checkout@v4
@@ -105,17 +117,18 @@ jobs:
             nm -D --defined-only "$so" | grep -qw "$sym"
           done
           strip --strip-unneeded "$so"
-          cp "$so" libui2webkitgtk-linux-x86_64.so
+          cp "$so" "libui2webkitgtk-linux-$ARCH.so"
 
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          sha256sum libui2webkitgtk-linux-x86_64.so > libui2webkitgtk-linux-x86_64.so.sha256
+          asset="libui2webkitgtk-linux-$ARCH.so"
+          sha256sum "$asset" > "$asset.sha256"
           gh release upload "$TAG" \
-            libui2webkitgtk-linux-x86_64.so \
-            libui2webkitgtk-linux-x86_64.so.sha256 \
+            "$asset" \
+            "$asset.sha256" \
             --clobber
 
   macos-wkwebview:
