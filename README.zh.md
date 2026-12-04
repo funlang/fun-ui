@@ -27,6 +27,12 @@ WebSocket 方式不再需要窗口：它通过 HTTP 提供页面和桥接脚本�
 二选一：Fun 持有数据和业务逻辑，`fun-ui` 负责传递消息，z-data 负责渲染视图并
 回调 Fun。详见 <https://funlang.org/z-data/>。
 
+![Fun IDE2，一个基于 fun-ui 的完整桌面 IDE：Monaco 编辑器停在断点处，右侧是文件树、调用栈和求值窗](./docs/images/funide2.png)
+
+[Fun IDE2](https://github.com/funlang/funide) 就是一个构建在本库之上的完整
+桌面 IDE：它的 Fun worker 通过同一套 jCAL/jRET 与 fCAL/fRET 消息，经由这里
+描述的桥接驱动 Monaco 页面。
+
 ## 项目状态与路线图
 
 **状态：** WebView2 宿主（`libwv2.dll`）和 `Ui2Form` 仅支持 Windows；

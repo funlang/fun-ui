@@ -31,6 +31,12 @@ Fun owns the data and business logic and `fun-ui` carries the messages, while
 z-data renders the view and calls back into Fun. See
 <https://funlang.org/z-data/>.
 
+![Fun IDE2, a full desktop IDE built on fun-ui: the Monaco editor paused at a breakpoint, with the file tree, call stack and evaluate panes on the right](./docs/images/funide2.png)
+
+[Fun IDE2](https://github.com/funlang/funide) is a whole desktop IDE built on
+this library: its Fun worker drives the Monaco page through the same
+jCAL/jRET and fCAL/fRET messages over the bridge described here.
+
 ## Project status and roadmap
 
 **Status:** the WebView2 host (`libwv2.dll`) and `Ui2Form` are Windows-only.
