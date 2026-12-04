@@ -6,6 +6,14 @@ All notable changes to fun-ui are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Built-in Fun icons for the browser and native hosts. `Ui2Proxy` serves a
+  real `/favicon.ico` (overridable by `wwwDir/favicon.ico`), and the GTK and
+  macOS hosts embed the logo as the default window or application icon.
+  `Ui2Form.SetIcon(path)` selects a custom PNG/JPEG; `src/prj/make-icons.sh`
+  regenerates `icon.png`, `icon.h`, and `favicon.ico` from a logo.
+
 ## [1.0.7] - 2026-11-29
 
 ### Added

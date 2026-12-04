@@ -137,6 +137,17 @@ CloseSocket(c2);
 ?. 'asset has fRET: ' & (js.subpos('fRET') >= 0);
 
 //--------------------------------------------------------------
+// 2a. /favicon.ico serves the embedded Fun icon
+//--------------------------------------------------------------
+var c2a = httpGet(port, '/favicon.ico');
+pump(p, 5);
+var fav = RecvSome(c2a, 65536);
+CloseSocket(c2a);
+?. 'favicon 200: ' & (fav.subpos(' 200 ') >= 0);
+?. 'favicon is ico: ' & (fav.subpos(0.toChar() & 0.toChar() &
+                                    1.toChar() & 0.toChar()) >= 0);
+
+//--------------------------------------------------------------
 // 2b. static files from wwwDir, with traversal rejected
 //--------------------------------------------------------------
 var c2b = httpGet(port, '/hello.txt');

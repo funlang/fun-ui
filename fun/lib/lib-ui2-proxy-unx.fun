@@ -33,6 +33,7 @@ use 'lib-winsock.fun';
 use 'lib-host.fun';
 use 'lib-os.fun';
 use 'lib-zlib.fun';
+use 'lib-base64.fun';
 use 'lib-fd-dispatcher.fun';
 
 var @proxyIP   = '127.0.0.1';
@@ -40,6 +41,60 @@ var @proxyPort = 8278;
 var @proxyJsDir = 'js';
 
 var PROXY_STATIC = ['fd.js', 'fd2.js', 'fun-bridge-ws.js'];
+
+// Embedded Fun favicon (16x16 and 32x32) used when wwwDir has no
+// favicon.ico. Regenerate src/prj/favicon.ico with make-icons.sh, then
+// paste a 16x16+32x32 ICO as base64 below.
+var UI2_FAVICON = fromBase64(
+  'AAABAAIAEBAAAAEAIADgAgAAJgAAACAgAAABACAADgcAAAYDAACJUE5HDQoaCgAAAA1JSERS' &
+  'AAAAEAAAABAIBgAAAB/z/2EAAAAEc0JJVAgICAh8CGSIAAACl0lEQVQ4jX2SXWjNcRjHP8/v' &
+  '/M/ZZjvbzEZeCg3NiLgZLhRuXCrhgkWJXHopcsUaFxQpeblSkoyUl7iQtwuilZdFM4upbXmb' &
+  '7XDO+jv/8///f7/HBceW8K2nnnq+n5vn+xVGKXNxIpWlqekk02vDZMVypm2aH1U2JL8QfLjW' &
+  'tfVKLug/27JSe0YzUlzCNi9l1G4XYRdlk2tZelN6oo9cf7VZ8lFGY5dXVQaBY4I50rLShQDm' &
+  'J5xMGeKTItqKSdbRsMeY6nny/P0Z8cPPxBoIYESoE6ElkSg5ff7pqhIAGbw0i2r3dreoO0C6' &
+  '3mPhSZHaRUiykr6vjwltjp6hu7T3HWP+pI0kJEV5anw0Z8KaE3UVs3cQtZnpto3Prg1nL5dr' &
+  '/Gi9Ohvpez/W5be+aU8u0t7MQz14p0o/5V6odU7bB0K1zsXOuYXGqFsnUAuIxD6S/4AYj9dZ' &
+  'y5OMYzj6+SoRQRC6spbVD3zeDdsEsMUAKwCR4jur5gLQnbOEClbBM2WUemNJJiooWMWPIW8h' &
+  'H2uTQVgwkoZAVSMAnVlH5KArGzM+PYf1C25QXTYVp6CqOIU3w3aKJyBFXI0H6QZUlY5MjFXY' &
+  '+SzPs0yKMd40voXfGQgU38KhzoCC09gDOlCWKQheOZKeQb/v6Mw6AAYCOPo65E9d6I0U6DQK' &
+  '9xBRJIHWNKGlEzneHZCNilWTvw8ocF/iq5NnUr+lQyoby/zqJXKqbyz7XxbIW4rGv0gVZQhY' &
+  'LAD72vtbbmfSe3t9TX4KFKv/g1FUY6AVaBWApptDqSdfOW0dGxDxRoX6L/g8sI3mmsJvozk3' &
+  'WOJUdiGyHRhHsT0joAJDwHHgMM01hV/Bj6j03AABiXqQtcAyoPHXqQu4D1wC3tJc85v5AfBq' &
+  'N5PZ5eInAAAAAElFTkSuQmCCiVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA' &
+  'BHNCSVQICAgIfAhkiAAABsVJREFUWIWll2tsHFcVx3/nzsx614/1Y51gpyZO6totqUxIQqGo' &
+  'QUQISKWoQARNiRoLCQSkFR9oQSoVQoVK/YAEiECRKGkkRIDGaYREoOWlqi1KQZWokxTycuI8' &
+  'nTgvO/bau96dxz18GK9313Zomhxpdmbu3HvO//z/59yZFW7Qim8+WmtsbqVfOL8mVxi+W03y' &
+  'rrra7hWJzL1O2LzyJPVdo16qffivR5/448GRna9+55NjkzfiV95pQrCnuU1qMpvETX6WYOJ2' &
+  'xTTazIeTpucx12TucQpBVkbzxykEWY5ffcn+91L/eM6/dAh0j+Ds/t768OJNASj21yUcnd4s' &
+  'wlbE6RY0rW6jq0s3Y97/jIiXZvDyy+w7/QMmCmcJ7TR+NKWBzYNqCGSB46g8Z0i88NT9xeIN' &
+  'Awh2eW1C+LSgG4BFAq46KdH2BzAfeh7xGsgVr7DrwEYuTP6byM73rYqKEAKXUf4Mzne/f380' &
+  'jw0zL3h/cpkQbhd0k0CbgKsiQqoDed8TiNcAwJlr+xibPrFgcAARBHCBdoQHEbv9mb+nb/+/' &
+  'AIJdiTbR4s8EXSeQRoxRp0bwmtBF65DmVbNzh8ffJNIQ10nhmCTGeCAVhAogIiAGSIOsS7j1' &
+  'P31h4HNLKmO6pYvp3Q0JsfmnBf2oQB1iRBt64D2fQhOtyJIHYn8ztri+l3s6HkU1JFKfbGGY' &
+  '09deI+dfBhFSbjMprwVVSzHKiiM1dU3JzrWtdXf+6MzlgS93Ll6drwLgamGzEG0AGgBBHMjc' &
+  'h1m9bUGKP9DxcNW9qvKnw49wYORXGPG4t/MxVrZvwWrEqdFXaa5dLkvSa9I1bsNDImYEeHwW' &
+  'gN9f02bU30pccHGaGsHoP4n2fxPSd2OW9yHGi+nPRfzwUJ7AwtaeJL0tHiJCY6oTwcWRBJna' &
+  'bppSnQC01M5KX6Lw66r6CxEZNABGg02gPRIDissHi0weQ07+Ei7sBXFms90/FrLrbMjucyHH' &
+  'slGF7AaRWHpTMb8QKc8eyfPzo3n8SAE84NsAxu9P1gp2o8xSX8mrBRtA6jZEyvV6YjIiH0Kk' &
+  'QqhzxZGKI7a/nS/yk2M+zw4G7B8LS8NfUNVG11F/lcByBbd6GSiASUBDd1WIwazFt+AaCG3l' &
+  'gjLIykyu+jDqgyfKyHQ0QwApYIMBXaPQJCXwc81JIvVds7eRVQYnLaGCKlTGdx0PIaZfKEsQ' &
+  'WkWJ54ZaDlII7Udc0F6BGqq7GC1R69ZDbWc5m6LlSlGxChYlqEBQm1hMysuQrumgte6uaiZn' &
+  'zrZCspOTYasL9FLRjlUmAl4j1N42OzSct2SDOKPAwrl8GUFX5hNMTl/gjkXraa3vqUpGVQGh' &
+  'smTevhYtNyKsQHAWol9x0GQ7kmiZHTs9ZZmaqSPfwkvnA87l4k6or1nM2q5v0ZburfITzcil' &
+  'aFXRnsvrMrcESxbS37jQcGfVDngsG1GIW4lI4UjW8qV/5Xiku4YPZlwSJu6SK0VlaZ3BKhy4' &
+  'FhEoRBYGxkJ6Ggz5UPWNq1HkAodFWM1CMpgENFRSqQyMhfgVuuci+MfliIPj0zR7giMwFSq+' &
+  'hYSJC2/Ch+LMmudPBPSfCYgsUTbkmAv8R2ElM20YB5q5cGqR+jtmgw3nLUezOqf1wFe4UlCu' &
+  'FrU0FP9IeU7JsoGSjSUMUQZdhUMCRSBBVSMKeE1QX36DvjIScHHalv3N0a1qT5LrXJdTLACH' &
+  'DZi3VJkoOShlr8ZD63uQurgFJ3zLzlN+Cf11iubdmEyIMGAs3gBwGiRCHDAe6iQh9V5YtgUx' &
+  'LlaVbUemOXDNVvX9LQQPUT1pVA+43kPFqWh3Yq8mWnppXNmI1yDqNcLij2M6NhJZ5bnBAjuG' &
+  'AsaDeRv/zZiimgX2Rn2ZKRcgXPrFfqfj00+a9vWzr9zQKm+Ph+w4keP3wyEXp7W8i900/aog' &
+  'IXAc2A0V5fH60NCTr43VPn4pqmvJhZizOcuZvHKpoOSjis64Ne0tMILqU/S17ICK3n/lzMiP' &
+  '3ygs63orG34+H5GOQKxWBL714ApMovoXg/62VEpVHu97ebT94IRsnwr5GFA3+/yWKx5FdQp4' &
+  'HfgafS0XSg/mefZ+c7UrUNkGspbSRwrITYLQmSOL6j7gG/S1DFVOmP+/YEvrkIN+FfRF0BEg' &
+  'ZM4e8y4Ch8Sa7yHOfGjuxOumVbPzSo2PeVjhKyDdiKQp18z11pW2sRAki+pxYLugv9O+TGGh' &
+  'Be/Iq/x6dImKPAh8BmE5SBPxB4yLqhNLo1GcrRSBcVRPAX8AXqzU+6YAlMzZOVpnRVapsgpY' &
+  'gUgPEH8sxpkOAoeB/cB++lpyN+L3f33g/z71VPcOAAAAAElFTkSuQmCC'
+);
 
 //--------------------------------------------------------------
 // framing helpers (same layout as Ui2Form._buildBlock)
@@ -173,9 +228,9 @@ class Ui2Proxy(args)
   var jsDir = @proxyJsDir;
   var page  = '';
   // Optional document root for static files. When set, any request that is
-  // not the page, a bridge asset, or favicon.ico is looked up here. This keeps
-  // pages fully offline: a demo can ship vendored JavaScript, CSS, and fonts
-  // beside its index.html instead of loading them from a CDN.
+  // not the page or a bridge asset is looked up here. This keeps pages fully
+  // offline: a demo can ship vendored JavaScript, CSS, fonts and a
+  // favicon.ico beside its index.html instead of loading them from a CDN.
   var wwwDir = '';
   var dispatcher = nil;
   var autoOpen = false;
@@ -489,7 +544,11 @@ class Ui2Proxy(args)
     end if;
 
     if name = 'favicon.ico' then
-      _server.Reply200('', sock, new ['Content-Type': 'image/x-icon']);
+      // A favicon.ico in wwwDir wins; otherwise serve the embedded Fun logo.
+      var ico = nil;
+      if wwwDir <> '' then ico = this.StaticAsset(name); end if;
+      if ico = nil then ico = UI2_FAVICON; end if;
+      _server.Reply200(ico, sock, new ['Content-Type': 'image/x-icon']);
       return;
     end if;
 

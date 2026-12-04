@@ -86,6 +86,7 @@ webview hosts, and the socket backend).
 | [`src/prj/lib.wv2/`](src/prj/lib.wv2) | Delphi 2006 project that builds `libwv2.dll` on top of WebView4Delphi. |
 | [`src/prj/lib.webkitgtk/`](src/prj/lib.webkitgtk) | Small GTK3 + WebKit2GTK window host for Linux (`libui2webkitgtk.so`). |
 | [`src/prj/lib.wkwebview/`](src/prj/lib.wkwebview) | Small AppKit + WKWebView window host for macOS (`libui2wkwebview.dylib`). |
+| [`src/prj/icon.png`](src/prj/icon.png) | Fun logo embedded in both hosts; `make-icons.sh` regenerates it, `icon.h` and `favicon.ico`. |
 | [`demo/z-data/`](demo/z-data) | Minimal `Ui2Proxy` + z-data demo: a five-line page and one Fun method. |
 | [`demo/monaco/`](demo/monaco) | Offline Monaco editor with a z-data chrome and Fun/FD/JS/HTML/CSS/z-data highlighting. |
 
@@ -173,10 +174,11 @@ The HTTP server binds to `127.0.0.1` by default; set `proxy.ip = '0.0.0.0'` to
 serve other machines.
 
 Set `proxy.wwwDir` to serve static files from a directory. Requests other than
-the page, the three bridge scripts, and `favicon.ico` are resolved below that
-root; paths containing `..` or backslashes are rejected. This is what lets the
-offline [Monaco demo](demo/monaco) load its vendored JavaScript, CSS, and
-fonts without a CDN or a second web server.
+the page and the bridge scripts are resolved below that root; paths containing
+`..` or backslashes are rejected. This is what lets the offline
+[Monaco demo](demo/monaco) load its vendored JavaScript, CSS, and fonts without
+a CDN or a second web server. `/favicon.ico` serves the built-in Fun icon
+unless `wwwDir` contains its own `favicon.ico`.
 
 ---
 
@@ -426,6 +428,11 @@ The host loads the URL served by the portable proxy, pumps AppKit and WebKit
 work from `RunOnce`, and stops when the window is closed. All entry points run
 on Fun's main thread. The dylib is ad-hoc signed by the build script, so it
 loads on Apple Silicon without a developer certificate.
+
+Both native hosts embed the Fun logo as the default window or application
+icon, so a plain `Ui2Form` window already shows it in the taskbar and dock.
+Call `form.SetIcon('logo.png')` before or after `Start()` to use a custom
+PNG/JPEG instead; an empty path restores the embedded default.
 
 The native window needs a GUI session. A hosted macOS runner has one, so CI
 runs the full window test there. On a headless Mac, omit the host library and

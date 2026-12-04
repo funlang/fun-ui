@@ -21,11 +21,16 @@
 #include <stdio.h>
 #include <string.h>
 
+// Default application icon, embedded so the dylib works without an extra file
+// next to it. Regenerate with ../make-icons.sh.
+#include "../icon.h"
+
 #define UI2_EXPORT __attribute__((visibility("default")))
 
 static NSWindow *gWindow = nil;
 static WKWebView *gWebView = nil;
 static WKWebViewConfiguration *gConfiguration = nil;
+static NSString *gIconPath = nil;
 
 @interface Ui2NavigationDelegate : NSObject <WKNavigationDelegate>
 @end
@@ -50,6 +55,30 @@ static int gClosed = 1;
 // entering framework code, exactly as the Linux GTK host does.
 static void ui2MaskFP(void) {
     fesetenv(FE_DFL_ENV);
+}
+
+// Custom icon when one was set, otherwise the embedded Fun logo.
+static NSImage *ui2LoadIcon(void) {
+    NSImage *image = nil;
+    if (gIconPath != nil) {
+        image = [[NSImage alloc] initWithContentsOfFile:gIconPath];
+    }
+    if (image == nil) {
+        NSData *data = [NSData dataWithBytes:ui2_icon_png
+                                      length:ui2_icon_png_len];
+        image = [[NSImage alloc] initWithData:data];
+    }
+    return image;
+}
+
+static void ui2ApplyIcon(void) {
+    if (!gInitialized) {
+        return;
+    }
+    NSImage *image = ui2LoadIcon();
+    if (image != nil) {
+        [NSApp setApplicationIconImage:image];
+    }
 }
 
 static void ui2PumpEvents(NSApplication *app, double seconds) {
@@ -199,6 +228,7 @@ UI2_EXPORT int ui2_wk_init(void) {
             ui2InstallMenu(app);
             [app finishLaunching];
             gInitialized = 1;
+            ui2ApplyIcon();
             return 1;
         } @catch (NSException *exception) {
             fprintf(stderr, "ui2_wk: init exception: %s\n",
@@ -260,6 +290,7 @@ UI2_EXPORT int ui2_wk_show(const char *url, int width, int height,
             [gWebView setNavigationDelegate:gNavigationDelegate];
             [gWindow setDelegate:gWindowDelegate];
             [gWindow setContentView:gWebView];
+            ui2ApplyIcon();
             [gWindow center];
             [gWindow makeKeyAndOrderFront:nil];
             [NSApp activateIgnoringOtherApps:YES];
@@ -319,6 +350,19 @@ UI2_EXPORT int ui2_wk_set_title(const char *title) {
     @autoreleasepool {
         [gWindow setTitle:[NSString stringWithUTF8String:
                                        title != NULL ? title : "fun-ui"]];
+    }
+    return 1;
+}
+
+// Set the application icon from a PNG/JPEG file. An empty path restores the
+// embedded default icon. Safe to call before ui2_wk_show().
+UI2_EXPORT int ui2_wk_set_icon(const char *path) {
+    ui2MaskFP();
+    @autoreleasepool {
+        gIconPath = (path != NULL && *path != '\0')
+            ? [NSString stringWithUTF8String:path]
+            : nil;
+        ui2ApplyIcon();
     }
     return 1;
 }

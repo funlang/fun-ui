@@ -78,6 +78,7 @@ Windows 的 `Ui2Proxy` 仍然基于窗体。在 Linux 和 macOS 上，
 | [`src/prj/lib.wv2/`](src/prj/lib.wv2) | Delphi 2006 工程，基于 WebView4Delphi 构建 `libwv2.dll`。 |
 | [`src/prj/lib.webkitgtk/`](src/prj/lib.webkitgtk) | Linux 的小型 GTK3 + WebKit2GTK 窗口宿主（`libui2webkitgtk.so`）。 |
 | [`src/prj/lib.wkwebview/`](src/prj/lib.wkwebview) | macOS 的小型 AppKit + WKWebView 窗口宿主（`libui2wkwebview.dylib`）。 |
+| [`src/prj/icon.png`](src/prj/icon.png) | 内置到两个窗口宿主的 Fun 徽标；`make-icons.sh` 可重新生成它、`icon.h` 和 `favicon.ico`。 |
 | [`demo/z-data/`](demo/z-data) | 最小的 `Ui2Proxy` + z-data 演示：5 行页面加一个 Fun 方法。 |
 | [`demo/monaco/`](demo/monaco) | 离线 Monaco 编辑器：z-data 做界面，支持 Fun/FD/JS/HTML/CSS/z-data 加亮。 |
 
@@ -162,10 +163,15 @@ proxy.Run();                // 阻塞轮询循环
 `proxy.autoOpen = true` 可自动打开默认浏览器。HTTP 服务默认绑定
 `127.0.0.1`；需要供其他机器访问时设置 `proxy.ip = '0.0.0.0'`。
 
-设置 `proxy.wwwDir` 后，除页面、三个桥接脚本和 `favicon.ico` 之外的请求都会
-从该目录读取，包含 `..` 或反斜杠的路径会被拒绝。离线
-[Monaco 演示](demo/monaco) 就靠它加载随仓库附带的 JavaScript、CSS 和字体，
-不需要 CDN，也不需要再起一个静态服务器。
+设置 `proxy.wwwDir` 后，除页面和桥接脚本之外的请求都会从该目录读取，包含
+`..` 或反斜杠的路径会被拒绝。离线 [Monaco 演示](demo/monaco) 就靠它加载
+随仓库附带的 JavaScript、CSS 和字体，不需要 CDN，也不需要再起一个静态服务器。
+`/favicon.ico` 默认返回内置的 Fun 图标；如果 `wwwDir` 里有自己的
+`favicon.ico`，则优先使用它。
+
+两个原生窗口宿主都内置了 Fun 徽标作为默认窗口或应用图标，因此普通的
+`Ui2Form` 窗口在任务栏和 Dock 中会直接显示该图标。可在 `Start()` 前后调用
+`form.SetIcon('logo.png')` 换成自定义 PNG/JPEG；传入空路径可恢复内置图标。
 
 ---
 

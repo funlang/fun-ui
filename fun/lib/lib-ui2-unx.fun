@@ -40,6 +40,7 @@ class Ui2Form = Ui2Proxy()
   var title  = @ui2FormTitle;
   var width  = @ui2FormWidth;
   var height = @ui2FormHeight;
+  var icon   = '';         // optional PNG/JPEG used as the native window icon
   var hostLib = @ui2webkitdll;
   var requireWebview = @ui2RequireWebview;
   var lastError = '';
@@ -52,6 +53,7 @@ class Ui2Form = Ui2Proxy()
   var _fnIterate = nil;
   var _fnClose = nil;
   var _fnTitle = nil;
+  var _fnIcon  = nil;
 
   fun _trace(s)
     if traceFile <> '' then
@@ -82,6 +84,13 @@ class Ui2Form = Ui2Proxy()
         _fnIterate = _host.getapi(sym & 'iterate', ':i');
         _fnClose   = _host.getapi(sym & 'close', ':i');
         _fnTitle   = _host.getapi(sym & 'set_title', 's:i');
+        // Hosts older than the icon support lack this symbol; keep working
+        // with the embedded default icon they already have.
+        try
+          _fnIcon  = _host.getapi(sym & 'set_icon', 's:i');
+        except
+          _fnIcon = nil;
+        end try;
         _trace('host init begin');
         var initOk = _fnInit.call();
         _trace('host init returned ' & initOk);
@@ -91,6 +100,9 @@ class Ui2Form = Ui2Proxy()
           _trace('host show returned ' & shown);
           if shown <> 0 then
             _native = true;
+            if icon <> '' and _fnIcon <> nil then
+              try _fnIcon.call(icon); except ?. 'Ui2Form SetIcon: ' & @; end try;
+            end if;
           end if;
         end if;
       except
@@ -151,6 +163,13 @@ class Ui2Form = Ui2Proxy()
   fun SetSize(w, h)
     width = w;
     height = h;
+  end fun;
+
+  fun SetIcon(path)
+    icon = path;
+    if _native and _fnIcon <> nil then
+      try _fnIcon.call(icon); except ?. 'Ui2Form SetIcon: ' & @; end try;
+    end if;
   end fun;
 
   fun Native()
