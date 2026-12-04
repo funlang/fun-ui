@@ -6,6 +6,8 @@ All notable changes to fun-ui are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-04
+
 ### Added
 
 - Built-in Fun icons for the browser and native hosts. `Ui2Proxy` serves a

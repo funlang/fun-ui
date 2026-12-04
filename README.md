@@ -5,7 +5,7 @@ language.
 
 **English** (this file) - [简体中文](README.zh.md)
 
-- Version: **1.0.7**
+- Version: **1.0.8**
 - Website: <https://funlang.org>
 - License: MIT (see [LICENSE](LICENSE))
 
